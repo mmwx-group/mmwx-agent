@@ -1,6 +1,6 @@
 services:
   mmw-agent:
-    image: ${MMWX_AGENT_IMAGE:-ghcr.io/iluobei/mmw-agent:latest}
+    image: ${MMWX_AGENT_IMAGE:-ghcr.io/mmwx-group/mmwx-agent:latest}
     container_name: mmw-agent
     restart: unless-stopped
 
