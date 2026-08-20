@@ -1,0 +1,20 @@
+MMWX Agent Binary Distribution Terms
+Copyright (c) 2026 MMWX Group. All rights reserved.
+
+This repository distributes documentation, deployment files, update scripts,
+and official compiled MMWX Agent releases. It does not grant access to, or a
+license for, MMWX proprietary source code.
+
+Subject to a valid MMWX product license, you may download and run official MMWX
+Agent binaries solely to connect servers you control to your authorized MMWX
+Master installation. You may make reasonable backup copies for that purpose.
+
+You may not redistribute, resell, sublicense, modify, patch, bypass licensing
+or signature checks, or represent unofficial builds as official MMWX releases.
+
+Third-party components remain governed by their respective licenses. Nothing
+in these terms limits rights granted by those licenses. See
+THIRD_PARTY_NOTICES.md for the corresponding source and notices.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, TO THE MAXIMUM
+EXTENT PERMITTED BY APPLICABLE LAW.
