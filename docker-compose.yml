@@ -1,0 +1,26 @@
+services:
+  mmw-agent:
+    image: ${MMWX_AGENT_IMAGE:-ghcr.io/iluobei/mmw-agent:latest}
+    container_name: mmw-agent
+    restart: unless-stopped
+
+    # host 模式强制:xray 入站端口动态创建(用户在主控加一个就开一个),bridge 模式得跟着改 -p 映射;
+    # agent 监听端口给主控反向连接,bridge 又得多映射一个。entrypoint 启动时检测 bridge 直接退出。
+    network_mode: host
+
+    environment:
+      MMWX_LISTEN_PORT: ${MMWX_LISTEN_PORT:-12888}
+      MMWX_MASTER_URL: ${MMWX_MASTER_URL:?请在 .env 中填写主控 HTTPS 地址}
+      MMWX_MASTER_TOKEN: ${MMWX_MASTER_TOKEN:?请在 .env 中填写主控生成的 Agent Token}
+      MMWX_XRAY_MODE: embedded
+      DOCKER: "1"
+
+    volumes:
+      # agent config.yaml(可选;用 env 也能覆盖大部分配置)
+      - ./data/config:/etc/mmw-agent
+      # xray config(embedded 模式 agent 自己维护;映射出来方便排查)
+      - ./data/xray-config:/usr/local/etc/xray
+      # nginx 证书(主控下发后 agent 写在这)
+      - ./data/nginx-cert:/etc/nginx/cert
+      # nginx servers 配置(WSS 入站时 agent 写在这)
+      - ./data/nginx-servers:/etc/nginx/servers
