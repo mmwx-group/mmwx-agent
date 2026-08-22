@@ -115,11 +115,11 @@ verify_update_file() {
     local file="$1" sig="$2" verifier rc
     for verifier in "$BIN" /usr/local/bin/agent-mmwx /usr/local/bin/mmwx-agent; do
         [ -x "$verifier" ] || continue
-        # 更早的 Agent 会忽略未知参数并直接启动常驻进程。先检查能力标记，
-        # 避免把验签探测拖到 timeout，也避免短暂启动第二个 Agent 实例。
-        if ! grep -aFq '__verify-update' "$verifier" 2>/dev/null; then
-            continue
-        fi
+        # 直接尝试 Agent 自带验签器(内嵌公钥 Ed25519,OS/OpenSSL 无关,Debian 11 也能验)。
+        # 注意:不能用 grep 预判 __verify-update 能力 —— 发布二进制经 garble+UPX 压缩,
+        # 该字符串被压掉、grep 抓不到,会误把可用的现代 Agent 跳过、错落到 OpenSSL。
+        # 现代 Agent 在 main() 最前处理 __verify-update(秒退、不启动常驻);老 Agent 忽略
+        # 未知参数启动常驻 → timeout 兜底(rc!=0 → 换下一个/OpenSSL)。
         set +e
         if command -v timeout >/dev/null 2>&1; then
             timeout 15 "$verifier" __verify-update "$file" "$sig" >/dev/null 2>&1
@@ -131,11 +131,19 @@ verify_update_file() {
         if [ "$rc" = 0 ]; then
             return 0
         fi
-        log "[WARN] 已安装 Agent 无法完成验签($verifier, rc=$rc)，尝试 OpenSSL"
     done
+    # 回退(仅老 Agent 无 __verify-update 时用到):Ed25519 一次性验签。
+    # OpenSSL 3.0+ 用 -rawin;Debian 11 等自带 1.1.1 不支持 -rawin(pkeyutl 无法验
+    # Ed25519),退回 python3 + cryptography,用同一可信公钥验(python3 几乎全预装)。
     if command -v openssl >/dev/null 2>&1 && \
        openssl pkeyutl -verify -pubin -inkey "$VERIFY_PUBKEY" -rawin \
            -in "$file" -sigfile "$sig" >/dev/null 2>&1; then
+        return 0
+    fi
+    if command -v python3 >/dev/null 2>&1 && \
+       python3 -c 'import sys
+from cryptography.hazmat.primitives.serialization import load_pem_public_key as L
+L(open(sys.argv[1],"rb").read()).verify(open(sys.argv[3],"rb").read(),open(sys.argv[2],"rb").read())' "$VERIFY_PUBKEY" "$file" "$sig" >/dev/null 2>&1; then
         return 0
     fi
     return 1
