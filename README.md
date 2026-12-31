@@ -40,4 +40,4 @@ sudo bash /tmp/upgrade-agent.sh v0.5.10
 
 ## 授權
 
-本倉庫的文件與部署腳本適用 [MSAL-2.0](LICENSE.md)。官方二進位受 [Binary Distribution Terms](LICENSE) 約束；第三方元件保留各自授權。
+本倉庫的文件與部署腳本適用 [MSAL-2.1](LICENSE.md)。官方二進位受 [Binary Distribution Terms](LICENSE) 約束；第三方元件保留各自授權。
